@@ -51,8 +51,7 @@ If data-handling practices change, this policy and the Chrome Web Store privacy 
 For privacy, security, or support questions, contact:
 
 **sumanthreddy23141@gmail.com**
-
-The public source-code repository URL will be added here after the GitHub repository is created.
+https://github.com/sumanthreddysfdc/orgcraft-developer-tools-for-salesforce
 
 ## Trademark notice
 
