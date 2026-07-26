@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OrgCraft – Developer Tools for Salesforce</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="brand-title-row"><img class="brand-mark" src="../assets/icon-64.png" alt="" aria-hidden="true"><h1>OrgCraft – Developer Tools for Salesforce</h1><span class="version-badge">v1.0</span></div>
+      <p id="connectionSummary">Not connected</p>
+    </div>
+    <div class="header-actions">
+      <button id="sourceOrgButton" class="secondary-button" type="button" title="Open the Salesforce tab used to launch the toolkit">Source org</button>
+      <button id="themeButton" class="secondary-button" type="button" title="Toggle light/dark theme">Theme</button>
+      <button id="connectionButton" class="primary-button" type="button">Connect</button>
+    </div>
+  </header>
+
+  <div id="globalNotice" class="notice" role="status"></div>
+
+  <div class="app-shell">
+    <nav class="tabs" aria-label="OrgCraft sections">
+      <button class="tab active" data-panel="dashboardPanel" type="button"><span>◫</span>Dashboard</button>
+      <button class="tab" data-panel="queryPanel" type="button"><span>⌕</span>Query</button>
+      <button class="tab" data-panel="dataPanel" type="button"><span>⇄</span>Data</button>
+      <button class="tab" data-panel="schemaPanel" type="button"><span>▦</span>Schema</button>
+      <button class="tab" data-panel="builderPanel" type="button"><span>＋</span>Metadata Builder</button>
+      <button class="tab" data-panel="codePanel" type="button"><span>⌘</span>Code Studio</button>
+      <button class="tab" data-panel="apexPanel" type="button"><span>▶</span>Apex & Tests</button>
+      <button class="tab" data-panel="debugPanel" type="button"><span>⚙</span>Debug Center</button>
+      <button class="tab" data-panel="jobsPanel" type="button"><span>◷</span>Jobs</button>
+      <button class="tab" data-panel="accessPanel" type="button"><span>🔐</span>Access</button>
+      <button class="tab" data-panel="apiPanel" type="button"><span>↗</span>APIs</button>
+      <button class="tab" data-panel="deployPanel" type="button"><span>⬆</span>Deploy</button>
+      <button class="tab" data-panel="toolsPanel" type="button"><span>🛠</span>Tools</button>
+      <button class="tab" data-panel="historyPanel" type="button"><span>◴</span>History</button>
+    </nav>
+
+    <main>
+      <section id="dashboardPanel" class="panel active">
+        <div class="section-title-row">
+          <div><h2>Developer Dashboard</h2><p>Org identity, limits, code coverage, failed jobs, and quick links.</p></div>
+          <button id="refreshDashboardButton" class="primary-button" type="button">Refresh dashboard</button>
+        </div>
+        <div id="dashboardCards" class="metric-grid">
+          <div class="metric-card"><span class="metric-label">Connection</span><strong>Not connected</strong><span>Connect to load org diagnostics.</span></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="workspace-card">
+            <h3>API and platform limits</h3>
+            <div id="dashboardLimits" class="results-container compact-results"><div class="empty-state">No limits loaded.</div></div>
+          </div>
+          <div class="workspace-card">
+            <h3>Recent failed or aborted Apex jobs</h3>
+            <div id="dashboardFailedJobs" class="results-container compact-results"><div class="empty-state">No job data loaded.</div></div>
+          </div>
+        </div>
+        <div class="workspace-card">
+          <h3>Developer quick links</h3>
+          <div class="quick-links">
+            <button class="secondary-button quick-link" data-sf-path="/lightning/setup/SetupOneHome/home">Setup</button>
+            <button class="secondary-button quick-link" data-sf-path="/_ui/common/apex/debug/ApexCSIPage">Developer Console</button>
+            <button class="secondary-button quick-link" data-sf-path="/lightning/setup/AsyncApexJobs/home">Apex Jobs</button>
+            <button class="secondary-button quick-link" data-sf-path="/lightning/setup/ApexTestQueue/home">Apex Test Execution</button>
+            <button class="secondary-button quick-link" data-sf-path="/lightning/setup/DebugLogs/home">Debug Logs</button>
+            <button class="secondary-button quick-link" data-sf-path="/lightning/setup/DeployStatus/home">Deployment Status</button>
+          </div>
+        </div>
+        <p id="dashboardStatus" class="status-line">Connect to load the developer dashboard.</p>
+      </section>
+
+      <section id="queryPanel" class="panel">
+        <div class="section-title-row">
+          <div><h2>SOQL / SOSL Workspace</h2><p>Run data or Tooling API queries, include deleted records, inspect query plans, and export results.</p></div>
+        </div>
+        <label for="soqlEditor">Query</label>
+        <textarea id="soqlEditor" class="code-editor query-editor" spellcheck="false">SELECT Id, Name, Username, Email, IsActive
+FROM User
+WHERE IsActive = true
+ORDER BY Name
+LIMIT 100</textarea>
+        <div class="toolbar">
+          <button id="runQueryButton" class="primary-button" type="button">Run query</button>
+          <button id="queryPlanButton" class="secondary-button" type="button">Query plan</button>
+          <button id="formatQueryButton" class="secondary-button" type="button">Format</button>
+          <button id="clearQueryButton" class="secondary-button" type="button">Clear</button>
+          <button id="exportCsvButton" class="secondary-button" type="button" disabled>Export CSV</button>
+        </div>
+        <div class="query-option-grid">
+          <div><label for="maxRecords">Maximum records</label><select id="maxRecords"><option value="500">500</option><option value="2000" selected>2,000</option><option value="10000">10,000</option><option value="50000">50,000</option></select></div>
+          <label class="inline-checkbox"><input id="queryAllToggle" type="checkbox"> Include deleted/archived records</label>
+          <label class="inline-checkbox"><input id="toolingQueryToggle" type="checkbox"> Use Tooling API</label>
+        </div>
+        <p id="queryStatus" class="status-line">Connect to Salesforce to run a query.</p>
+        <div id="queryPlanResult" class="query-plan" hidden></div>
+        <div id="resultsContainer" class="results-container"><div class="empty-state">No results to display.</div></div>
+      </section>
+
+      <section id="dataPanel" class="panel">
+        <div class="section-title-row">
+          <div><h2>Record Workbench</h2><p>Create, read, update, upsert, or delete one record using Salesforce REST API.</p></div>
+          <button id="inspectSourceRecordButton" class="secondary-button" type="button">Inspect source-tab record</button>
+        </div>
+        <div class="form-grid three-columns">
+          <div><label for="recordOperation">Operation</label><select id="recordOperation"><option value="GET">Read</option><option value="CREATE">Create</option><option value="UPDATE">Update</option><option value="UPSERT">Upsert by external ID</option><option value="DELETE">Delete</option></select></div>
+          <div><label for="recordObjectName">Object API name</label><input id="recordObjectName" placeholder="Account"></div>
+          <div id="recordIdGroup"><label for="recordId">Record ID</label><input id="recordId" placeholder="001..."></div>
+          <div id="externalIdFieldGroup" hidden><label for="externalIdField">External ID field</label><input id="externalIdField" placeholder="External_Id__c"></div>
+          <div id="externalIdValueGroup" hidden><label for="externalIdValue">External ID value</label><input id="externalIdValue" placeholder="ABC-1001"></div>
+        </div>
+        <div id="recordBodyGroup" hidden>
+          <label for="recordBody">Record JSON</label>
+          <textarea id="recordBody" class="code-editor" spellcheck="false">{
+  "Name": "Example"
+}</textarea>
+        </div>
+        <div class="toolbar"><button id="runRecordOperationButton" class="primary-button" type="button">Execute operation</button><button id="formatRecordJsonButton" class="secondary-button" type="button">Format JSON</button></div>
+        <p id="recordStatus" class="status-line">Select an operation.</p>
+        <pre id="recordResult" class="output-box">No response.</pre>
+      </section>
+
+      <section id="schemaPanel" class="panel">
+        <div class="section-title-row">
+          <div><h2>Schema Explorer</h2><p>Objects, fields, relationships, picklist values, and describe-level permissions.</p></div>
+          <button id="refreshSchemaButton" class="primary-button" type="button">Refresh</button>
+        </div>
+        <label for="objectSearch">Search objects</label>
+        <input id="objectSearch" type="search" placeholder="Account, Event__c…">
+        <p id="objectCount" class="status-line">Schema not loaded.</p>
+        <div class="split-layout schema-layout">
+          <div id="objectList" class="list-panel"><div class="empty-state">Connect to load objects.</div></div>
+          <div id="objectDetails" class="detail-panel"><div class="empty-state">Select an object.</div></div>
+        </div>
+      </section>
+
+      <section id="builderPanel" class="panel">
+        <div class="section-title-row">
+          <div><h2>Metadata Builder</h2><p>Create custom objects and fields through a generated Metadata API deployment.</p></div>
+        </div>
+        <div class="builder-grid">
+          <form id="customObjectForm" class="workspace-card" autocomplete="off">
+            <h3>Create custom object</h3>
+            <div class="form-grid two-columns">
+              <div><label for="objectLabel">Label</label><input id="objectLabel" placeholder="Help Ticket"></div>
+              <div><label for="objectPluralLabel">Plural label</label><input id="objectPluralLabel" placeholder="Help Tickets"></div>
+              <div><label for="objectApiName">API name</label><input id="objectApiName" placeholder="Help_Ticket__c"></div>
+              <div><label for="objectNameFieldLabel">Record name label</label><input id="objectNameFieldLabel" placeholder="Help Ticket Number"></div>
+              <div><label for="objectNameFieldType">Record name type</label><select id="objectNameFieldType"><option value="Text">Text</option><option value="AutoNumber">Auto Number</option></select></div>
+              <div id="objectAutoNumberGroup" hidden><label for="objectDisplayFormat">Display format</label><input id="objectDisplayFormat" placeholder="HT-{0000}"></div>
+              <div><label for="objectSharingModel">Sharing model</label><select id="objectSharingModel"><option value="ReadWrite">Public Read/Write</option><option value="Read">Public Read Only</option><option value="Private">Private</option></select></div>
+              <div><label for="objectDeploymentStatus">Deployment status</label><select id="objectDeploymentStatus"><option value="Deployed">Deployed</option><option value="InDevelopment">In Development</option></select></div>
+            </div>
+            <div class="checkbox-grid">
+              <label class="inline-checkbox"><input id="objectEnableActivities" type="checkbox"> Activities</label>
+              <label class="inline-checkbox"><input id="objectEnableReports" type="checkbox" checked> Reports</label>
+              <label class="inline-checkbox"><input id="objectEnableSearch" type="checkbox" checked> Search</label>
+              <label class="inline-checkbox"><input id="objectEnableHistory" type="checkbox"> Field history</label>
+              <label class="inline-checkbox"><input id="objectEnableFeeds" type="checkbox"> Chatter feed</label>
+              <label class="inline-checkbox"><input id="objectCheckOnly" type="checkbox"> Validate only</label>
+            </div>
+            <div class="toolbar"><button id="createObjectButton" class="primary-button" type="button">Create object</button><button id="previewObjectXmlButton" class="secondary-button" type="button">Preview package</button></div>
+            <p id="createObjectStatus" class="status-line"></p>
+          </form>
+
+          <form id="customFieldForm" class="workspace-card" autocomplete="off">
+            <h3>Create custom field</h3>
+            <div class="form-grid two-columns">
+              <div><label for="fieldObjectName">Object API name</label><input id="fieldObjectName" placeholder="Account or Help_Ticket__c"></div>
+              <div><label for="fieldLabel">Field label</label><input id="fieldLabel" placeholder="External Reference"></div>
+              <div><label for="fieldApiName">Field API name</label><input id="fieldApiName" placeholder="External_Reference__c"></div>
+              <div><label for="fieldType">Field type</label><select id="fieldType"><option>Text</option><option>TextArea</option><option>LongTextArea</option><option>Number</option><option>Currency</option><option>Percent</option><option>Checkbox</option><option>Date</option><option>DateTime</option><option>Email</option><option>Phone</option><option value="Url">URL</option><option>Picklist</option><option value="MultiselectPicklist">Multi-Select Picklist</option><option>Lookup</option><option>MasterDetail</option><option>AutoNumber</option></select></div>
+              <div id="fieldLengthGroup"><label for="fieldLength">Length</label><input id="fieldLength" type="number" value="255" min="1"></div>
+              <div id="fieldPrecisionGroup" hidden><label for="fieldPrecision">Precision</label><input id="fieldPrecision" type="number" value="18" min="1" max="18"></div>
+              <div id="fieldScaleGroup" hidden><label for="fieldScale">Scale</label><input id="fieldScale" type="number" value="2" min="0" max="18"></div>
+              <div id="fieldVisibleLinesGroup" hidden><label for="fieldVisibleLines">Visible lines</label><input id="fieldVisibleLines" type="number" value="5" min="2"></div>
+              <div id="fieldReferenceGroup" hidden><label for="fieldReferenceTo">Related object</label><input id="fieldReferenceTo" placeholder="Account"></div>
+              <div id="fieldRelationshipGroup" hidden><label for="fieldRelationshipName">Relationship name</label><input id="fieldRelationshipName" placeholder="Help_Tickets"></div>
+              <div id="fieldAutoNumberGroup" hidden><label for="fieldDisplayFormat">Display format</label><input id="fieldDisplayFormat" placeholder="REF-{0000}"></div>
+            </div>
+            <div id="fieldPicklistGroup" hidden><label for="fieldPicklistValues">Picklist values, one per line</label><textarea id="fieldPicklistValues" class="short-editor" placeholder="New&#10;In Progress&#10;Closed"></textarea></div>
+            <label for="fieldDescription">Description</label><textarea id="fieldDescription" class="short-editor" placeholder="Purpose of this field"></textarea>
+            <div class="checkbox-grid">
+              <label class="inline-checkbox"><input id="fieldRequired" type="checkbox"> Required</label>
+              <label class="inline-checkbox"><input id="fieldUnique" type="checkbox"> Unique</label>
+              <label class="inline-checkbox"><input id="fieldExternalId" type="checkbox"> External ID</label>
+              <label class="inline-checkbox"><input id="fieldCheckOnly" type="checkbox"> Validate only</label>
+            </div>
+            <div class="toolbar"><button id="createFieldButton" class="primary-button" type="button">Create field</button><button id="previewFieldXmlButton" class="secondary-button" type="button">Preview package</button></div>
+            <p id="createFieldStatus" class="status-line"></p>
+          </form>
+        </div>
+        <div class="workspace-card"><h3>Generated metadata package</h3><pre id="metadataPreview" class="output-box large-output">Package preview appears here.</pre></div>
+      </section>
+
+      <section id="codePanel" class="panel">
+        <div class="section-title-row">
+          <div><h2>Code Studio</h2><p>Apex, LWC, Aura, Visualforce, Lightning Message Channels, code search, backup, and deployment.</p></div>
+          <button id="newCodeButton" class="primary-button" type="button">New component</button>
+        </div>
+        <div class="two-column-controls">
+          <div><label for="codeTypeSelect">Metadata type</label><select id="codeTypeSelect"><option value="ApexClass">Apex Classes</option><option value="ApexTrigger">Apex Triggers</option><option value="LightningComponentBundle">Lightning Web Components</option><option value="AuraDefinitionBundle">Aura Components</option><option value="ApexPage">Visualforce Pages</option><option value="ApexComponent">Visualforce Components</option><option value="LightningMessageChannel">Lightning Message Channels</option><option value="LightningTypeBundle">Lightning Types</option></select></div>
+          <div><label for="codeSearch">Filter</label><input id="codeSearch" type="search" placeholder="Component name"></div>
+        </div>
+        <div class="toolbar compact-toolbar">
+          <button id="loadCodeListButton" class="primary-button" type="button">Load</button>
+          <button id="searchLoadedCodeButton" class="secondary-button" type="button">Org Code Finder</button>
+          <select id="codeSnippetSelect" aria-label="Code snippet"><option value="">Insert snippet…</option><option value="api">LWC @api property</option><option value="wire">LWC @wire Apex</option><option value="toast">LWC toast</option><option value="navigation">LWC navigation</option><option value="connected">connectedCallback</option><option value="test">Apex test method</option><option value="trycatch">Apex try/catch</option></select>
+          <button id="insertSnippetButton" class="secondary-button" type="button">Insert</button>
+          <button id="analyzeActiveCodeButton" class="secondary-button" type="button" disabled>Analyze code</button>
+          <button id="downloadCodeButton" class="secondary-button" type="button" disabled>Download ZIP</button>
+        </div>
+        <p id="codeStatus" class="status-line">Choose a metadata type and load components.</p>
+        <div class="code-workspace">
+          <div id="codeComponentList" class="list-panel code-component-list"><div class="empty-state">No components loaded.</div></div>
+          <div class="code-editor-area">
+            <div id="codeFileTabs" class="file-tabs"></div>
+            <div class="editor-header"><span id="activeCodeFile">No file selected</span><span id="codeDirtyIndicator" class="dirty-indicator"></span></div>
+            <textarea id="codeEditor" class="code-editor tall-editor" spellcheck="false" disabled></textarea>
+            <div class="toolbar"><button id="saveCodeButton" class="primary-button" type="button" disabled>Save / Deploy</button><button id="revertCodeButton" class="secondary-button" type="button" disabled>Revert</button><button id="copyCodeButton" class="secondary-button" type="button" disabled>Copy</button></div>
+          </div>
+        </div>
+        <div id="codeAnalysisResult" class="analysis-results" hidden></div>
+        <div id="codeSearchResults" class="search-results"></div>
+      </section>
+
+      <section id="apexPanel" class="panel">
+        <div class="dashboard-grid">
+          <div class="workspace-card">
+            <h2>Anonymous Apex</h2><p class="section-help">Execute Apex and review compile/runtime output.</p>
+            <textarea id="anonymousApexEditor" class="code-editor" spellcheck="false">System.debug('Hello from OrgCraft');</textarea>
+            <div class="toolbar"><button id="executeAnonymousButton" class="primary-button" type="button">Execute</button><button id="clearAnonymousButton" class="secondary-button" type="button">Clear</button></div>
+            <pre id="anonymousResult" class="output-box">No execution result.</pre>
+          </div>
+          <div class="workspace-card">
+            <div class="section-title-row"><div><h2>Org-wide coverage</h2><p>Current aggregate Apex coverage.</p></div><button id="loadOrgCoverageButton" class="secondary-button" type="button">Refresh</button></div>
+            <div id="orgCoverageGauge" class="coverage-gauge"><strong>—</strong><span>Not loaded</span></div>
+          </div>
+        </div>
+        <div class="workspace-card">
+          <div class="section-title-row"><div><h2>Apex Test Runner</h2><p>Run selected classes and inspect results and coverage.</p></div><button id="loadTestClassesButton" class="secondary-button" type="button">Load classes</button></div>
+          <input id="testClassSearch" type="search" placeholder="Filter test classes">
+          <div id="testClassList" class="checkbox-list"><div class="empty-state">Load Apex classes.</div></div>
+          <div class="toolbar"><button id="runTestsButton" class="primary-button" type="button" disabled>Run selected tests</button><button id="refreshTestStatusButton" class="secondary-button" type="button" disabled>Refresh status</button></div>
+          <p id="testStatus" class="status-line"></p>
+          <div id="testResults" class="results-container"><div class="empty-state">No test results.</div></div>
+        </div>
+      </section>
+
+      <section id="debugPanel" class="panel">
+        <div class="section-title-row">
+          <div><h2>Apex Debug Center</h2><p>Tail logs, filter and search, replay events, inspect variables, summarize governor usage, and export logs.</p></div>
+          <div class="toolbar no-margin"><button id="refreshLogsButton" class="primary-button" type="button">Refresh logs</button><label class="inline-checkbox live-toggle"><input id="autoRefreshLogs" type="checkbox"> Live tail</label></div>
+        </div>
+        <div class="trace-level-grid">
+          <div><label for="traceMinutes">Trace duration</label><select id="traceMinutes"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option></select></div>
+          <div><label for="traceApexLevel">Apex Code</label><select id="traceApexLevel"><option>ERROR</option><option>WARN</option><option>INFO</option><option>DEBUG</option><option>FINE</option><option>FINER</option><option selected>FINEST</option></select></div>
+          <div><label for="traceDatabaseLevel">Database</label><select id="traceDatabaseLevel"><option>ERROR</option><option>WARN</option><option selected>INFO</option><option>DEBUG</option><option>FINE</option><option>FINER</option><option>FINEST</option></select></div>
+          <div><label>&nbsp;</label><button id="enableTraceButton" class="primary-button full-width" type="button">Enable trace</button></div>
+        </div>
+        <div class="debug-filter-row">
+          <input id="debugLogSearch" type="search" placeholder="Filter logs by user, operation, or status">
+          <select id="debugLogStatus"><option value="">All statuses</option><option>Success</option><option>Internal Salesforce Error</option><option>Application Error</option></select>
+          <select id="debugLogLimit"><option value="100">100 logs</option><option value="300" selected>300 logs</option><option value="1000">1,000 logs</option></select>
+          <button id="downloadLogsZipButton" class="secondary-button" type="button">Download filtered ZIP</button>
+        </div>
+        <p id="debugStatus" class="status-line">Load logs to begin.</p>
+        <div class="debug-layout">
+          <div id="debugLogList" class="list-panel debug-log-list"><div class="empty-state">No logs loaded.</div></div>
+          <div class="debug-viewer">
+            <div id="debugMetricCards" class="metric-grid debug-metrics"><div class="metric-card"><span class="metric-label">Log analysis</span><strong>—</strong><span>Select a log.</span></div></div>
+            <div class="debug-toolbar">
+              <button id="previousDebugEvent" class="secondary-button" type="button" disabled>◀</button>
+              <button id="nextDebugEvent" class="secondary-button" type="button" disabled>▶</button>
+              <select id="debugEventFilter"><option value="important">Important events</option><option value="all">All events</option><option value="USER_DEBUG">User debug</option><option value="VARIABLE_ASSIGNMENT">Variables</option><option value="SOQL">SOQL</option><option value="DML">DML</option><option value="CALLOUT">Callouts</option><option value="EXCEPTION">Exceptions</option></select>
+              <input id="debugEventSearch" type="search" placeholder="Search current log">
+              <button id="copyDebugSummaryButton" class="secondary-button" type="button" disabled>Copy summary</button>
+              <button id="downloadLogButton" class="secondary-button" type="button" disabled>Download</button>
+              <button id="deleteLogButton" class="danger-button" type="button" disabled>Delete log</button>
+            </div>
+            <div id="debugEventSummary" class="debug-event-summary">Select a debug log.</div>
+            <div class="debug-summary-tabs">
+              <button class="debug-subtab active" data-debug-view="timelineView">Timeline</button>
+              <button class="debug-subtab" data-debug-view="limitsView">Limits</button>
+              <button class="debug-subtab" data-debug-view="queriesView">SOQL/DML</button>
+              <button class="debug-subtab" data-debug-view="errorsView">Errors</button>
+            </div>
+            <div id="timelineView" class="debug-subview active"><div class="debug-columns"><div><h3>Event timeline</h3><div id="debugTimeline" class="timeline"></div></div><div><h3>Variables at event</h3><pre id="debugVariables" class="output-box small-output">No variables at this event.</pre></div></div></div>
+            <div id="limitsView" class="debug-subview"><div id="debugLimitsTable" class="results-container"><div class="empty-state">No limits parsed.</div></div></div>
+            <div id="queriesView" class="debug-subview"><div id="debugQueriesTable" class="results-container"><div class="empty-state">No SOQL or DML parsed.</div></div></div>
+            <div id="errorsView" class="debug-subview"><div id="debugErrorsList" class="analysis-results"><div class="empty-state">No exceptions parsed.</div></div></div>
+            <details><summary>Raw log</summary><pre id="rawDebugLog" class="output-box raw-log">No log loaded.</pre></details>
+          </div>
+        </div>
+        <p class="footnote">This is a replay-style log analyzer. Salesforce Interactive Debugger licensing and supported IDE clients are still required for true live breakpoints.</p>
+      </section>
+
+      <section id="jobsPanel" class="panel">
+        <div class="section-title-row"><div><h2>Jobs Monitor</h2><p>Async Apex, batch/queueable jobs, scheduled jobs, and flex queue.</p></div><button id="refreshJobsButton" class="primary-button" type="button">Refresh jobs</button></div>
+        <p id="jobsStatus" class="status-line">No jobs loaded.</p>
+        <div class="debug-summary-tabs jobs-tabs"><button class="jobs-subtab active" data-jobs-view="asyncJobsView">Async Apex</button><button class="jobs-subtab" data-jobs-view="scheduledJobsView">Scheduled</button><button class="jobs-subtab" data-jobs-view="flexQueueView">Flex Queue</button></div>
+        <div id="asyncJobsView" class="jobs-subview active"><div id="asyncJobsTable" class="results-container"><div class="empty-state">No async jobs loaded.</div></div></div>
+        <div id="scheduledJobsView" class="jobs-subview"><div id="scheduledJobsTable" class="results-container"><div class="empty-state">No scheduled jobs loaded.</div></div></div>
+        <div id="flexQueueView" class="jobs-subview"><div id="flexQueueTable" class="results-container"><div class="empty-state">No flex queue loaded.</div></div></div>
+      </section>
+
+      <section id="accessPanel" class="panel">
+        <div class="section-title-row"><div><h2>Access Analyzer</h2><p>Aggregate the current user's profile and permission-set object CRUD and field-level access.</p></div></div>
+        <div class="api-path-row"><input id="accessObjectName" placeholder="Account"><button id="runAccessReportButton" class="primary-button" type="button">Analyze access</button></div>
+        <p id="accessStatus" class="status-line">Enter an object API name.</p>
+        <div id="accessSummary" class="metric-grid"></div>
+        <div id="accessSources" class="workspace-card" hidden><h3>Permission sources</h3><div class="badges" id="accessSourceBadges"></div></div>
+        <div id="fieldAccessTable" class="results-container"><div class="empty-state">No access report.</div></div>
+      </section>
+
+      <section id="apiPanel" class="panel">
+        <div class="dashboard-grid">
+          <div class="workspace-card">
+            <h2>REST API Explorer</h2>
+            <div class="api-path-row"><select id="restMethod"><option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option></select><input id="restPath" value="/services/data/v67.0/limits"></div>
+            <label for="restBody">Request body</label><textarea id="restBody" class="code-editor short-editor" spellcheck="false" placeholder='{"Name":"Example"}'></textarea>
+            <div class="toolbar"><button id="runRestButton" class="primary-button" type="button">Send request</button></div>
+            <pre id="restResult" class="output-box">No response.</pre>
+          </div>
+          <div class="workspace-card">
+            <h2>GraphQL Explorer</h2>
+            <textarea id="graphqlEditor" class="code-editor" spellcheck="false">query Accounts {
+  uiapi {
+    query {
+      Account(first: 10) {
+        edges { node { Id Name { value } } }
+      }
+    }
+  }
+}</textarea>
+            <label for="graphqlVariables">Variables JSON</label><textarea id="graphqlVariables" class="code-editor short-editor" spellcheck="false">{}</textarea>
+            <div class="toolbar"><button id="runGraphqlButton" class="primary-button" type="button">Run GraphQL</button></div>
+            <pre id="graphqlResult" class="output-box">No response.</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="deployPanel" class="panel">
+        <h2>Metadata ZIP Deployment</h2>
+        <p class="section-help">Deploy or validate a package.xml ZIP containing Apex, LWC, Aura, objects, fields, flows, permissions, and other Metadata API types.</p>
+        <label for="deployZipFile">Package ZIP</label><input id="deployZipFile" type="file" accept=".zip,application/zip">
+        <div class="two-column-controls"><div><label for="deployTestLevel">Test level</label><select id="deployTestLevel"><option>NoTestRun</option><option>RunLocalTests</option><option>RunAllTestsInOrg</option><option>RunSpecifiedTests</option></select></div><div><label for="deployRunTests">Specified tests</label><input id="deployRunTests" placeholder="ClassOne, ClassTwo"></div></div>
+        <label class="inline-checkbox"><input id="deployCheckOnly" type="checkbox"> Validate only (checkOnly)</label>
+        <label class="inline-checkbox"><input id="deployRollback" type="checkbox" checked> Roll back on error</label>
+        <div class="toolbar"><button id="startDeployButton" class="primary-button" type="button">Start deployment</button><button id="refreshDeployButton" class="secondary-button" type="button" disabled>Refresh status</button></div>
+        <p id="deployStatus" class="status-line">No deployment started.</p><pre id="deployResult" class="output-box large-output">Deployment details will appear here.</pre>
+      </section>
+
+      <section id="toolsPanel" class="panel">
+        <div class="tools-grid">
+          <div class="tool-card workspace-card"><h2>Apex / LWC Static Checks</h2><textarea id="staticAnalysisInput" class="code-editor" spellcheck="false" placeholder="Paste Apex or JavaScript"></textarea><div class="toolbar"><button id="runStaticAnalysisButton" class="primary-button" type="button">Analyze</button></div><div id="staticAnalysisResult" class="analysis-results"><div class="empty-state">No analysis.</div></div></div>
+          <div class="tool-card workspace-card"><h2>Salesforce ID Converter</h2><input id="idConverterInput" placeholder="15-character Salesforce ID"><div class="toolbar"><button id="convertIdButton" class="primary-button" type="button">Convert to 18 characters</button></div><pre id="idConverterOutput" class="output-box small-box">No result.</pre></div>
+          <div class="tool-card workspace-card"><h2>SOQL to GraphQL</h2><textarea id="soqlGraphqlInput" class="code-editor short-editor" spellcheck="false" placeholder="SELECT Id, Name FROM Account"></textarea><div class="toolbar"><button id="convertSoqlGraphqlButton" class="primary-button" type="button">Convert</button></div><textarea id="soqlGraphqlOutput" class="code-editor" spellcheck="false" readonly></textarea></div>
+          <div class="tool-card workspace-card"><h2>JSON to Apex</h2><input id="jsonApexClassName" value="GeneratedWrapper"><textarea id="jsonApexInput" class="code-editor short-editor" spellcheck="false" placeholder='{"name":"Example","active":true}'></textarea><div class="toolbar"><button id="jsonToApexButton" class="primary-button" type="button">Generate Apex</button></div><textarea id="jsonApexOutput" class="code-editor" spellcheck="false" readonly></textarea></div>
+          <div class="tool-card workspace-card"><h2>JSON / XML Beautifier</h2><textarea id="beautifierInput" class="code-editor short-editor" spellcheck="false"></textarea><div class="toolbar"><button id="beautifyButton" class="primary-button" type="button">Beautify</button></div><textarea id="beautifierOutput" class="code-editor" spellcheck="false" readonly></textarea></div>
+          <div class="tool-card workspace-card full-span"><h2>Code Comparison</h2><div class="diff-inputs"><textarea id="diffLeft" class="code-editor short-editor" spellcheck="false" placeholder="Original"></textarea><textarea id="diffRight" class="code-editor short-editor" spellcheck="false" placeholder="Updated"></textarea></div><div class="toolbar"><button id="compareCodeButton" class="primary-button" type="button">Compare</button></div><div id="diffResult" class="diff-result"><div class="empty-state">No comparison.</div></div></div>
+        </div>
+      </section>
+
+      <section id="historyPanel" class="panel">
+        <div class="section-title-row"><div><h2>Query History</h2><p>The last 50 queries are stored locally.</p></div><button id="clearHistoryButton" class="secondary-button" type="button">Clear</button></div>
+        <div id="historyList" class="history-list"><div class="empty-state">No saved queries.</div></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="connectionDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-header"><h2>Connect to Salesforce</h2><button value="cancel" class="icon-button" aria-label="Close">×</button></div>
+      <section class="connection-option">
+        <h3>Auto-detect browser session</h3>
+        <p>Uses the <code>sid</code> cookie from the Salesforce tab that launched this workbench or the most recently used Salesforce tab.</p>
+        <div class="toolbar">
+          <button id="autoConnectButton" type="button" class="primary-button">Auto-detect</button>
+          <button id="copySessionButton" type="button" class="secondary-button">Reveal &amp; copy Session ID</button>
+        </div>
+        <div id="currentSessionTools" class="session-copy-panel" hidden>
+          <div>
+            <label for="currentSessionInstanceUrl">Instance URL</label>
+            <input id="currentSessionInstanceUrl" readonly autocomplete="off">
+          </div>
+          <div>
+            <label for="currentSessionIdOutput">Current Session ID</label>
+            <textarea id="currentSessionIdOutput" class="session-input" readonly autocomplete="off" spellcheck="false" aria-describedby="sessionCopyWarning"></textarea>
+          </div>
+          <div class="toolbar">
+            <button id="copyVisibleSessionButton" type="button" class="primary-button">Copy Session ID</button>
+            <button id="selectVisibleSessionButton" type="button" class="secondary-button">Select text</button>
+            <button id="clearVisibleSessionButton" type="button" class="secondary-button">Hide &amp; clear</button>
+          </div>
+          <p id="sessionCopyWarning" class="security-warning">The value is displayed only for copying and is automatically cleared after 60 seconds. Treat it like a password.</p>
+        </div>
+      </section>
+      <div class="divider"><span>or</span></div>
+      <section class="connection-option"><h3>Paste Session ID</h3><p>The Session ID is kept in Chrome session storage and is not displayed after connection.</p><label for="manualInstanceUrl">Instance URL</label><input id="manualInstanceUrl" placeholder="https://mydomain.my.salesforce.com" autocomplete="off"><label for="manualSessionId">Session ID</label><textarea id="manualSessionId" class="session-input" placeholder="00D...!AQ..." autocomplete="off" spellcheck="false"></textarea><button id="manualConnectButton" type="button" class="primary-button">Connect with Session ID</button></section>
+      <section class="connection-option danger-zone"><button id="disconnectButton" type="button" class="secondary-button">Disconnect / clear manual session</button></section>
+      <p id="connectionDialogStatus" class="status-line"></p>
+    </form>
+  </dialog>
+
+  <dialog id="newCodeDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-header"><h2>Create component</h2><button value="cancel" class="icon-button" aria-label="Close">×</button></div>
+      <label for="newCodeType">Type</label><select id="newCodeType"><option value="ApexClass">Apex Class</option><option value="ApexTrigger">Apex Trigger</option><option value="LightningComponentBundle">Lightning Web Component</option><option value="AuraDefinitionBundle">Aura Component</option><option value="ApexPage">Visualforce Page</option><option value="ApexComponent">Visualforce Component</option><option value="LightningMessageChannel">Lightning Message Channel</option></select>
+      <label for="newCodeName">Name</label><input id="newCodeName" placeholder="MyComponent">
+      <div id="newTriggerObjectGroup" hidden><label for="newTriggerObject">Trigger object</label><input id="newTriggerObject" placeholder="Account"></div>
+      <label for="newCodeSource">Initial source</label><textarea id="newCodeSource" class="code-editor" spellcheck="false"></textarea>
+      <div class="toolbar"><button id="createCodeButton" type="button" class="primary-button">Create</button></div><p id="newCodeStatus" class="status-line"></p>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

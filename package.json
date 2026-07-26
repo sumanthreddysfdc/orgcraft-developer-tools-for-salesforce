@@ -1,0 +1,11 @@
+{
+  "name": "orgcraft-developer-tools-for-salesforce",
+  "version": "1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs"
+  },
+  "license": "MIT"
+}

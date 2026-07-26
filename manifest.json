@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "OrgCraft – Developer Tools for Salesforce",
+  "short_name": "OrgCraft",
+  "version": "1.0",
+  "description": "Open-source developer workbench for Salesforce data, metadata, code, APIs, tests, deployments, and debug logs.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "cookies",
+    "clipboardWrite",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*.salesforce.com/*",
+    "https://*.force.com/*",
+    "https://*.salesforce-setup.com/*",
+    "https://*.visualforce.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open OrgCraft",
+    "default_icon": {
+      "16": "src/assets/icon-16.png",
+      "32": "src/assets/icon-32.png",
+      "48": "src/assets/icon-48.png",
+      "128": "src/assets/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "src/assets/icon-16.png",
+    "32": "src/assets/icon-32.png",
+    "48": "src/assets/icon-48.png",
+    "128": "src/assets/icon-128.png"
+  }
+}
